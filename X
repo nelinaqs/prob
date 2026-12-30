@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анимация свечи — предпросмотр</title>
+<style>
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(circle at 50% 0%, #241035 0%, #0d0e12 70%);
+  color:#fff;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  padding:20px;
+}
+.tabs{display:flex;gap:8px}
+.tab{
+  padding:8px 14px;border-radius:10px;cursor:pointer;
+  background:rgba(57,198,255,.08);border:1px solid rgba(57,198,255,.35);color:#cfefff;
+  font-size:13px;
+}
+.tab.active{background:linear-gradient(180deg,#ff6fc0,#c22680);border-color:#ff9ad6;color:#fff}
+.dialog{
+  width:min(88vw,340px);
+  background:#140b1e;
+  border:1px solid #ff6fc0;
+  border-radius:20px;
+  padding:18px;
+  text-align:center;
+  box-shadow:0 0 34px rgba(255,63,164,.45), 0 20px 60px rgba(0,0,0,.75);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.photo{
+  width:200px;height:200px;border-radius:16px;
+  border:1px solid #39c6ff;
+  overflow:hidden;position:relative;
+  background:radial-gradient(circle at 50% 30%,#2a1a22,#120c10);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px rgba(57,198,255,.35);
+}
+.photo img{width:100%;height:100%;object-fit:cover;display:none}
+.photo img.loaded{display:block}
+.photo img.loaded + .candle-stage{display:none}
+
+.candle-stage{position:relative;width:150px;height:190px}
+.big-candle-body{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  width:52px;height:110px;border-radius:6px 6px 4px 4px;
+  background:linear-gradient(to right,#cfc0a5,#fff8ec 45%,#c0ae90);
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.3);
+  transition:filter .5s;
+}
+.big-candle-body::before{
+  content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  width:3px;height:10px;background:#3a2a1c;border-radius:2px;
+}
+.big-candle-flame{
+  position:absolute;bottom:122px;left:calc(50% - 17px);
+  width:34px;height:46px;
+  background:radial-gradient(ellipse at 50% 72%,#fff 0%,#ffe680 25%,#ffb300 55%,#ff6a00 78%,rgba(255,90,0,0) 100%);
+  border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+  transform-origin:bottom center;
+  animation:bigFlicker 1.2s infinite ease-in-out;
+  filter:drop-shadow(0 0 18px rgba(255,170,0,.9));
+  transition:opacity .5s,transform .5s;
+}
+@keyframes bigFlicker{
+  0%,100%{transform:scale(1) rotate(-2deg)}
+  25%{transform:scale(.93,1.07) rotate(1.5deg)}
+  50%{transform:scale(1.07,.95) rotate(2.5deg)}
+  75%{transform:scale(.96,1.04) rotate(-1deg)}
+}
+.big-candle-glow{
+  position:absolute;bottom:92px;left:calc(50% - 75px);
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(255,170,0,.35) 0%,rgba(255,170,0,0) 65%);
+  pointer-events:none;transition:opacity .5s;
+}
+.big-candle-smoke{
+  position:absolute;bottom:128px;left:calc(50% - 12px);
+  width:24px;height:40px;opacity:0;pointer-events:none;
+}
+.big-candle-smoke::before,.big-candle-smoke::after{
+  content:"";position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(190,195,210,.5),rgba(190,195,210,0));
+}
+.big-candle-smoke::before{left:0;bottom:0;width:14px;height:14px}
+.big-candle-smoke::after{right:0;top:0;width:18px;height:18px}
+
+.candle-stage.out .big-candle-flame{opacity:0;transform:scale(.2);animation:none}
+.candle-stage.out .big-candle-glow{opacity:0}
+.candle-stage.out .big-candle-body{filter:grayscale(.65) brightness(.8)}
+.candle-stage.out .big-candle-smoke{opacity:1;animation:smokeRise 2.6s ease-out infinite}
+@keyframes smokeRise{
+  0%{transform:translateY(0) scale(.9);opacity:.9}
+  50%{transform:translateY(-14px) scale(1.2);opacity:.55}
+  100%{transform:translateY(-28px) scale(1.4);opacity:0}
+}
+
+.streak-title{font-size:18px;font-weight:700}
+.streak-sub{font-size:13px;color:#9fdfff;line-height:1.45;max-width:280px}
+
+.btns{display:flex;gap:10px}
+.btn{
+  padding:11px 16px;border-radius:12px;border:none;
+  font-size:14px;font-weight:600;cursor:pointer;color:#fff;
+}
+.btn-light{background:linear-gradient(180deg,#ff6fc0,#c22680);box-shadow:0 0 14px rgba(255,111,192,.55)}
+.btn-out{background:linear-gradient(180deg,#39c6ff,#1b7fb8);box-shadow:0 0 14px rgba(57,198,255,.55)}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" onclick="setBranch('kaiden', this)">Kaiden</button>
+  <button class="tab" onclick="setBranch('cain', this)">Cain</button>
+</div>
+
+<div class="dialog">
+  <div class="photo">
+    <img id="streakPhoto" alt="">
+    <div class="candle-stage" id="candleStage">
+      <div class="big-candle-glow"></div>
+      <div class="big-candle-flame"></div>
+      <div class="big-candle-body"></div>
+      <div class="big-candle-smoke"></div>
+    </div>
+  </div>
+
+  <div class="streak-title" id="streakTitle">Серия началась...</div>
+  <div class="streak-sub" id="streakSub">Первый модуль пройден! Свеча зажжена — не пропускай занятия.</div>
+
+  <div class="btns">
+    <button class="btn btn-light" onclick="showStarted()">Зажечь (старт)</button>
+    <button class="btn btn-out" onclick="showBroken()">Потушить (обрыв)</button>
+  </div>
+</div>
+
+<script>
+const BRANCHES = {
+  kaiden: {
+    light: ['kaiden_light.jpg.jpg','kaiden_light.jpg','kaiden_light.png','kaiden_light.webp'],
+    blow:  ['kaiden_blow.jpg.jpg','kaiden_blow.jpg','kaiden_blow.png','kaiden_blow.webp']
+  },
+  cain: {
+    light: ['cain_light.jpg.jpg','cain_light.jpg','cain_light.png','cain_light.webp'],
+    blow:  ['cain_blow.jpg.jpg','cain_blow.jpg','cain_blow.png','cain_blow.webp']
+  }
+};
+let current = 'kaiden';
+
+function setBranch(id, el){
+  current = id;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  showStarted();
+}
+
+function tryLoad(files, cb){
+  let i = 0;
+  const next = () => {
+    if(i >= files.length) return cb('');
+    const im = new Image();
+    im.onload = () => cb(files[i]);
+    im.onerror = () => { i++; next(); };
+    im.src = files[i];
+  };
+  next();
+}
+
+function applyImage(type){
+  const photo = document.getElementById('streakPhoto');
+  photo.classList.remove('loaded');
+  photo.removeAttribute('src');
+  tryLoad(BRANCHES[current][type], src => {
+    if(!src) return; // останется свеча
+    photo.onload = () => photo.classList.add('loaded');
+    photo.onerror = () => photo.classList.remove('loaded');
+    photo.src = src;
+  });
+}
+
+function showStarted(){
+  const candle = document.getElementById('candleStage');
+  candle.classList.remove('out');
+  candle.classList.add('lit');
+  document.getElementById('streakTitle').textContent = 'Серия началась...';
+  document.getElementById('streakSub').textContent = 'Первый модуль пройден! Свеча зажжена — не пропускай занятия.';
+  applyImage('light');
+}
+
+function showBroken(){
+  const candle = document.getElementById('candleStage');
+  candle.classList.remove('lit');
+  candle.classList.add('out');
+  document.getElementById('streakTitle').textContent = 'Кажется, серия прервалась...';
+  document.getElementById('streakSub').textContent = 'Ты пропустил день — свеча погасла.';
+  applyImage('blow');
+}
+
+showStarted();
+</script>
+</body>
+</html>
