@@ -90,4 +90,419 @@
   .streak-badge.extinguished .candle-body{filter:grayscale(.75) brightness(.75)}
   .streak-badge.broken .candle-smoke{opacity:.8;animation:smokeUp 2.5s ease-out infinite}
   @keyframes smokeUp{
-    0%{opacity:.8
+    0%{opacity:.8;transform:translateY(0) scaleX(1)}
+    50%{opacity:.5;transform:translateY(-5px) scaleX(1.4)}
+    100%{opacity:0;transform:translateY(-10px) scaleX(.8)}
+  }
+
+  .demo-btns{display:flex;flex-direction:column;gap:10px;width:min(90vw,360px)}
+  .demo-btn{
+    padding:14px;border-radius:12px;font-size:14px;font-weight:600;
+    cursor:pointer;border:1px solid var(--accent-border);
+    background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));
+    color:#fff;
+  }
+  .demo-btn:active{transform:scale(.96)}
+  .demo-btn.alt{
+    background:linear-gradient(180deg,#4a1422,#331019);
+    border-color:#782034;color:#f7e4e8;
+  }
+
+  .hearts-line{
+    font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;
+    flex-wrap:wrap;justify-content:center;
+  }
+  .hearts-line strong{color:#ff8da0}
+
+  /* ---- ЦЕНТРАЛЬНАЯ КАРТОЧКА ---- */
+  .streak-popup{
+    position:fixed;inset:0;z-index:200;
+    display:none;align-items:center;justify-content:center;
+    background:rgba(8,9,13,.82);padding:16px;
+  }
+  .streak-popup.open{display:flex}
+  .streak-popup-card{
+    position:relative;width:min(86vw,320px);
+    background:#161821;border:1px solid #3a2330;border-radius:20px;
+    padding:18px;text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.75);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    animation:popupIn .35s ease-out;
+  }
+  @keyframes popupIn{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  .streak-popup-close{
+    position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+    border:1px solid #782034;background:linear-gradient(180deg,#4a1422,#331019);
+    color:#f7e4e8;font-size:16px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .streak-popup-close:active{transform:scale(.92);background:#63182b}
+
+  .streak-popup-img{
+    width:180px;height:180px;border-radius:16px;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%,#2a1a22,#120c10);
+    border:1px solid #3a2330;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .streak-popup-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .streak-popup-img .placeholder{
+    display:none;width:100%;height:100%;align-items:center;justify-content:center;
+    font-weight:800;font-size:44px;color:#3a3f54;
+  }
+
+  .streak-popup-title{font-size:18px;font-weight:700}
+  .streak-popup-text{font-size:13px;color:var(--muted);line-height:1.45;max-width:260px}
+
+  .streak-popup-warning{
+    width:100%;background:rgba(212,175,55,.12);
+    border:1px solid rgba(212,175,55,.45);color:#f0d78c;
+    font-size:12px;line-height:1.45;padding:10px 12px;
+    border-radius:10px;text-align:left;
+  }
+  .streak-popup-warning strong{color:#ffe08a}
+
+  .revive-btn{
+    width:100%;padding:11px;border-radius:10px;
+    border:1px solid var(--accent-border);
+    background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));
+    color:#fff;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .revive-btn:active{transform:scale(.96)}
+
+  /* ---- МОДАЛКА СЕРИИ ---- */
+  .modal{display:none;position:fixed;inset:0;background:rgba(8,9,13,.82);
+    z-index:150;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .streak-dialog{
+    width:min(88vw,340px);max-height:92vh;overflow-y:auto;
+    background:#161821;border:1px solid #3a2330;border-radius:20px;
+    padding:18px;text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.75);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .streak-photo{
+    width:200px;height:200px;border-radius:16px;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%,#2a1a22,#120c10);
+    border:1px solid #3a2330;display:flex;align-items:center;justify-content:center;
+    position:relative;flex-shrink:0;
+  }
+  .streak-photo img{width:100%;height:100%;object-fit:cover;display:none}
+  .streak-photo img.loaded{display:block}
+  .streak-photo img.loaded + .candle-stage{display:none}
+  .streak-title{font-size:18px;font-weight:700}
+  .streak-sub{font-size:13px;color:var(--muted);line-height:1.45;max-width:280px}
+  .streak-warning{
+    width:100%;background:rgba(212,175,55,.12);
+    border:1px solid rgba(212,175,55,.45);color:#f0d78c;
+    font-size:12px;line-height:1.45;padding:10px 12px;
+    border-radius:10px;text-align:left;
+  }
+  .streak-days{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    background:rgba(8,9,13,.75);border:1px solid #3a2330;color:#ffcf66;
+    font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;
+    white-space:nowrap;
+  }
+  .candle-stage{position:relative;width:150px;height:190px}
+  .big-candle-body{
+    position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+    width:52px;height:110px;border-radius:6px 6px 4px 4px;
+    background:linear-gradient(to right,#cfc0a5,#fff8ec 45%,#c0ae90);
+    box-shadow:inset 0 -6px 10px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.3);
+    transition:filter .5s;
+  }
+  .big-candle-body::before{
+    content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+    width:3px;height:10px;background:#3a2a1c;border-radius:2px;
+  }
+  .big-candle-flame{
+    position:absolute;bottom:122px;left:calc(50% - 17px);width:34px;height:46px;
+    background:radial-gradient(ellipse at 50% 72%,#fff 0%,#ffe680 25%,#ffb300 55%,#ff6a00 78%,rgba(255,90,0,0) 100%);
+    border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+    transform-origin:bottom center;animation:bigFlicker 1.2s infinite ease-in-out;
+    filter:drop-shadow(0 0 18px rgba(255,170,0,.9));
+    transition:opacity .5s,transform .5s;
+  }
+  @keyframes bigFlicker{
+    0%,100%{transform:scale(1) rotate(-2deg)}
+    25%{transform:scale(.93,1.07) rotate(1.5deg)}
+    50%{transform:scale(1.07,.95) rotate(2.5deg)}
+    75%{transform:scale(.96,1.04) rotate(-1deg)}
+  }
+  .big-candle-glow{
+    position:absolute;bottom:92px;left:calc(50% - 75px);width:150px;height:150px;
+    background:radial-gradient(circle,rgba(255,170,0,.35) 0%,rgba(255,170,0,0) 65%);
+    pointer-events:none;transition:opacity .5s;
+  }
+  .big-candle-smoke{
+    position:absolute;bottom:128px;left:calc(50% - 12px);width:24px;height:40px;
+    opacity:0;pointer-events:none;
+  }
+  .big-candle-smoke::before,.big-candle-smoke::after{
+    content:"";position:absolute;border-radius:50%;
+    background:radial-gradient(circle,rgba(190,195,210,.5),rgba(190,195,210,0));
+  }
+  .big-candle-smoke::before{left:0;bottom:0;width:14px;height:14px}
+  .big-candle-smoke::after{right:0;top:0;width:18px;height:18px}
+  .candle-stage.out .big-candle-flame{opacity:0;transform:scale(.2);animation:none}
+  .candle-stage.out .big-candle-glow{opacity:0}
+  .candle-stage.out .big-candle-body{filter:grayscale(.65) brightness(.8)}
+  .candle-stage.out .big-candle-smoke{opacity:1;animation:smokeRise 2.6s ease-out infinite}
+  @keyframes smokeRise{
+    0%{transform:translateY(0) scale(.9);opacity:.9}
+    50%{transform:translateY(-14px) scale(1.2);opacity:.55}
+    100%{transform:translateY(-28px) scale(1.4);opacity:0}
+  }
+</style>
+</head>
+<body>
+
+  <h1>Предпросмотр серии</h1>
+  <div class="hint">При прерывании серия = 0. Возобновление за 100 ❤️ возвращает старую серию.</div>
+
+  <div class="demo-header">
+    <div class="demo-char">
+      <div class="demo-avatar" id="demoAvatar">C</div>
+      <div>
+        <div class="demo-name" id="demoName">Cain</div>
+        <div class="demo-status" id="demoStatus">Серия идёт</div>
+      </div>
+    </div>
+    <div class="streak-badge" id="streakBadge" title="Серия дней">
+      <div class="candle-wrap">
+        <div class="candle-flame"></div>
+        <div class="candle-body"></div>
+        <div class="candle-smoke"></div>
+      </div>
+      <span id="streakCount">0</span>
+    </div>
+  </div>
+
+  <div class="hearts-line">Сердца: <strong id="heartsCount">3</strong> ❤️</div>
+
+  <div class="demo-btns">
+    <button class="demo-btn" id="btnStart">🔥 Серия началась (light)</button>
+    <button class="demo-btn alt" id="btnBroken">💨 Свеча погасла (blow)</button>
+    <button class="demo-btn alt" id="btnNextDay">➡️ Зашёл на следующий день (без карточки)</button>
+    <button class="demo-btn alt" id="btnOpenStreak">🕯️ Открыть модалку серии</button>
+  </div>
+
+  <div class="streak-popup" id="streakPopup">
+    <div class="streak-popup-card">
+      <button class="streak-popup-close" id="streakPopupClose" aria-label="Закрыть">✕</button>
+      <div class="streak-popup-img">
+        <img id="streakPopupImg" src="" alt="">
+        <div class="placeholder" id="streakPopupPlaceholder">?</div>
+      </div>
+      <div class="streak-popup-title" id="streakPopupTitle"></div>
+      <div class="streak-popup-text" id="streakPopupText"></div>
+      <div class="streak-popup-warning" id="streakPopupWarning" style="display:none">
+        <strong>Внимание:</strong> за возобновление серии спишется <strong>100 ❤️</strong>. После подтверждения сердца будут списаны безвозвратно.
+      </div>
+      <button class="revive-btn" id="btnReviveStreak" style="display:none">
+        Возобновить серию за 100 ❤️
+      </button>
+    </div>
+  </div>
+
+  <div class="modal" id="streakModal">
+    <div class="streak-dialog">
+      <div class="streak-photo">
+        <img id="streakImg" src="" alt="">
+        <div class="candle-stage" id="candleStage">
+          <div class="big-candle-glow"></div>
+          <div class="big-candle-flame"></div>
+          <div class="big-candle-body"></div>
+          <div class="big-candle-smoke"></div>
+        </div>
+        <div class="streak-days" id="streakDays">0 дней</div>
+      </div>
+      <div class="streak-title" id="streakTitle">Серия дней</div>
+      <div class="streak-sub" id="streakSub">Зажги свечу — учись каждый день.</div>
+      <div class="streak-warning" id="streakWarning" style="display:none">
+        Свеча погасла. Начни серию заново!
+      </div>
+      <button class="revive-btn" id="btnStreakClose">Закрыть</button>
+    </div>
+  </div>
+
+<script>
+  const state = {
+    character: 'cain',
+    streak: 3,
+    lastDate: null,
+    streakBroken: false,
+    streakBeforeBreak: null,
+    hearts: 3,
+    firstRoundDone: false
+  };
+
+  const names = { cain:'Cain', kaiden:'Kaiden' };
+
+  function daysWord(n){
+    const mod10 = n % 10, mod100 = n % 100;
+    if(mod10 === 1 && mod100 !== 11) return 'день';
+    if(mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
+    return 'дней';
+  }
+
+  function updateHearts(){
+    document.getElementById('heartsCount').textContent = state.hearts;
+  }
+
+  function updateStreakUI(){
+    const badge = document.getElementById('streakBadge');
+    const count = document.getElementById('streakCount');
+    const days = document.getElementById('streakDays');
+
+    badge.classList.remove('lit','extinguished','broken');
+    if(state.streak > 0 && !state.streakBroken){
+      badge.classList.add('lit');
+    }else{
+      badge.classList.add('extinguished');
+    }
+
+    count.textContent = state.streak;
+
+    if(days){
+      days.textContent = state.streak + ' ' + daysWord(state.streak);
+    }
+
+    const status = document.getElementById('demoStatus');
+    status.textContent = state.streakBroken ? 'Серия прервана' : 'Серия идёт';
+  }
+
+  function showStreakPopup(type){
+    const popup = document.getElementById('streakPopup');
+    const img = document.getElementById('streakPopupImg');
+    const ph = document.getElementById('streakPopupPlaceholder');
+    const title = document.getElementById('streakPopupTitle');
+    const text = document.getElementById('streakPopupText');
+    const warn = document.getElementById('streakPopupWarning');
+    const revive = document.getElementById('btnReviveStreak');
+
+    const who = state.character || 'cain';
+    const name = names[who] || 'Cain';
+    const suffix = type === 'start' ? 'light' : 'blow';
+
+    img.style.display = 'block';
+    ph.style.display = 'none';
+    img.src = `${who}_${suffix}.jpg`;
+    img.onerror = () => {
+      img.style.display = 'none';
+      ph.style.display = 'flex';
+      ph.textContent = name[0];
+    };
+    img.onload = () => {
+      img.style.display = 'block';
+      ph.style.display = 'none';
+    };
+
+    if(type === 'start'){
+      title.textContent = 'Серия началась!';
+      text.textContent = `${name} зажёг свечу. Учись каждый день, чтобы не потерять серию.`;
+      warn.style.display = 'none';
+      revive.style.display = 'none';
+    }else{
+      title.textContent = 'Свеча погасла';
+      text.textContent = `${name} потушил свечу. Серия прервана. Начни заново.`;
+      warn.style.display = state.streakBroken ? 'block' : 'none';
+      revive.style.display = state.streakBroken ? 'block' : 'none';
+    }
+
+    popup.classList.add('open');
+  }
+
+  function closePopup(){
+    document.getElementById('streakPopup').classList.remove('open');
+  }
+
+  document.getElementById('streakPopupClose').onclick = closePopup;
+  document.getElementById('streakPopup').addEventListener('click', (e)=>{
+    if(e.target.id === 'streakPopup') closePopup();
+  });
+
+  document.getElementById('btnReviveStreak').onclick = ()=>{
+    if(state.hearts < 100){
+      alert('Недостаточно сердец: нужно 100 ❤️');
+      return;
+    }
+    state.hearts -= 100;
+    state.streakBroken = false;
+    state.streak = state.streakBeforeBreak || 1;
+    state.streakBeforeBreak = null;
+    updateHearts();
+    updateStreakUI();
+    closePopup();
+    alert('Серия возобновлена!');
+  };
+
+  document.getElementById('streakBadge').onclick = ()=>{
+    const modal = document.getElementById('streakModal');
+    const stage = document.getElementById('candleStage');
+    const title = document.getElementById('streakTitle');
+    const sub = document.getElementById('streakSub');
+    const warning = document.getElementById('streakWarning');
+    const img = document.getElementById('streakImg');
+
+    img.src = state.character + '.jpg';
+    img.onload = ()=> img.classList.add('loaded');
+    img.onerror = ()=> { img.style.display = 'none'; };
+
+    stage.classList.remove('out');
+    warning.style.display = 'none';
+
+    if(state.streak > 0 && !state.streakBroken){
+      title.textContent = 'Серия: ' + state.streak + ' ' + daysWord(state.streak);
+      sub.textContent = 'Свеча горит — ты в ударе!';
+    }else{
+      stage.classList.add('out');
+      title.textContent = 'Серия прервана';
+      sub.textContent = 'Свеча погасла... Начни заново.';
+      warning.style.display = 'block';
+    }
+    updateStreakUI();
+    modal.classList.add('open');
+  };
+
+  document.getElementById('btnStreakClose').onclick = ()=>{
+    document.getElementById('streakModal').classList.remove('open');
+  };
+  document.getElementById('streakModal').addEventListener('click', (e)=>{
+    if(e.target.id === 'streakModal') e.currentTarget.classList.remove('open');
+  });
+
+  document.getElementById('btnStart').onclick = ()=>{
+    state.streak = Math.max(1, state.streak);
+    state.streakBroken = false;
+    updateStreakUI();
+    showStreakPopup('start');
+  };
+
+  document.getElementById('btnBroken').onclick = ()=>{
+    state.streakBeforeBreak = state.streak || 1;
+    state.streak = 0;              // <-- 0 при прерывании
+    state.streakBroken = true;
+    updateStreakUI();
+    showStreakPopup('broken');
+  };
+
+  document.getElementById('btnNextDay').onclick = ()=>{
+    state.streak++;
+    state.streakBroken = false;
+    updateStreakUI();
+  };
+
+  document.getElementById('btnOpenStreak').onclick = ()=>{
+    document.getElementById('streakBadge').click();
+  };
+
+  state.lastDate = new Date().toDateString();
+  updateHearts();
+  updateStreakUI();
+  document.getElementById('demoAvatar').textContent = 'C';
+</script>
+
+</body>
+</html>
